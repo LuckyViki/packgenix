@@ -154,6 +154,18 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Retired pre-launch product URL (paint/coatings film wrapper): gone for good
+    if (path.replace(/\/+$/, "") === "/products/chemical-packaging-film-wrapping-machine-for-paint-coatings-and-adhesives") {
+      return new Response("Gone", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+
+    // Apex -> www in one hop, straight to the canonical trailing-slash URL
+    if (url.hostname === "packgenix.com") {
+      let target = path;
+      if (target !== "/" && !target.endsWith("/") && !/\.[a-z0-9]+$/i.test(target)) target += "/";
+      return Response.redirect("https://www.packgenix.com" + target + url.search, 301);
+    }
+
     // /home -> / (Pages _redirects is not applied in Advanced mode)
     if (path === "/home" || path === "/home/") {
       return Response.redirect(url.origin + "/", 301);
@@ -168,7 +180,6 @@ export default {
       "/blog/packaging-machine-quote-information": "/contact/",
       "/applications/contract-packaging": "/applications/",
       "/packaging-machines": "/products/",
-      "/products/chemical-packaging-film-wrapping-machine-for-paint-coatings-and-adhesives": "/products/automatic-l-type-pe-film-shrink-wrapping-machine-pmb-08/",
     };
     const legacyTarget = legacy[path.replace(/\/+$/, "")];
     if (legacyTarget) {
