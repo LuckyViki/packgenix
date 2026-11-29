@@ -168,6 +168,7 @@ export default {
       "/blog/packaging-machine-quote-information": "/contact/",
       "/applications/contract-packaging": "/applications/",
       "/packaging-machines": "/products/",
+      "/products/chemical-packaging-film-wrapping-machine-for-paint-coatings-and-adhesives": "/products/automatic-l-type-pe-film-shrink-wrapping-machine-pmb-08/",
     };
     const legacyTarget = legacy[path.replace(/\/+$/, "")];
     if (legacyTarget) {
