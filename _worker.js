@@ -159,6 +159,21 @@ export default {
       return Response.redirect(url.origin + "/", 301);
     }
 
+    // Legacy pre-launch paths with a current equivalent -> 301
+    const legacy = {
+      "/film-wrapping-machines": "/products/film-wrapping-machines/",
+      "/sachet-packaging-machines": "/products/sachet-packaging-machines/",
+      "/vertical-form-fill-seal-machines": "/products/vffs-packaging-machines/",
+      "/about-us": "/about/",
+      "/blog/packaging-machine-quote-information": "/contact/",
+      "/applications/contract-packaging": "/applications/",
+      "/packaging-machines": "/products/",
+    };
+    const legacyTarget = legacy[path.replace(/\/+$/, "")];
+    if (legacyTarget) {
+      return Response.redirect(url.origin + legacyTarget, 301);
+    }
+
     if (path === "/api/contact") {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405);
