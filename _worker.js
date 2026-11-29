@@ -154,6 +154,16 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Tolerate copied URLs with trailing CJK punctuation, e.g. /products/。
+    let decodedPath = path;
+    try { decodedPath = decodeURIComponent(path); } catch (e) {}
+    const cleanedPath = decodedPath.replace(/[。．，、；：]+$/u, "");
+    if (cleanedPath !== decodedPath) {
+      let targetPath = cleanedPath === "" ? "/" : cleanedPath;
+      if (targetPath !== "/" && !targetPath.endsWith("/") && !/\.[a-z0-9]+$/i.test(targetPath)) targetPath += "/";
+      return Response.redirect(url.origin + encodeURI(targetPath) + url.search, 301);
+    }
+
     // Retired pre-launch product URL (paint/coatings film wrapper): gone for good
     if (path.replace(/\/+$/, "") === "/products/chemical-packaging-film-wrapping-machine-for-paint-coatings-and-adhesives") {
       return new Response("Gone", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8" } });
