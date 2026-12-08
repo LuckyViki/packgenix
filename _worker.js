@@ -228,6 +228,39 @@ export default {
       return thanksPage();
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+
+    // Inject Google Tag Manager (GTM-5V9PQ3L3) into every HTML page so
+    // GA4 (G-C40XV06CHP, configured inside GTM) collects site data.
+    const contentType = response.headers.get("content-type") || "";
+    if (request.method === "GET" && response.status === 200 && contentType.includes("text/html")) {
+      const gtmHead =
+        "<!-- Google Tag Manager -->" +
+        "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':" +
+        "new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0]," +
+        "j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=" +
+        "'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);" +
+        "})(window,document,'script','dataLayer','GTM-5V9PQ3L3');</script>" +
+        "<!-- End Google Tag Manager -->";
+      const gtmBody =
+        "<!-- Google Tag Manager (noscript) -->" +
+        "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-5V9PQ3L3\" " +
+        "height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>" +
+        "<!-- End Google Tag Manager (noscript) -->";
+      return new HTMLRewriter()
+        .on("head", {
+          element(el) {
+            el.append(gtmHead, { html: true });
+          },
+        })
+        .on("body", {
+          element(el) {
+            el.prepend(gtmBody, { html: true });
+          },
+        })
+        .transform(response);
+    }
+
+    return response;
   },
 };
