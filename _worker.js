@@ -247,15 +247,42 @@ export default {
         "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-5V9PQ3L3\" " +
         "height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>" +
         "<!-- End Google Tag Manager (noscript) -->";
+      // Brand logo (user-supplied 2026-12-09): PG icon in the header next
+      // to the existing brand text, full logo in the footer, plus favicon.
+      const faviconLinks =
+        "<link rel=\"icon\" type=\"image/png\" sizes=\"512x512\" href=\"/assets/favicon.png\">" +
+        "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/apple-touch-icon.png\">";
+      const headerLogo =
+        "<img src=\"/assets/packgenix-logo-icon.png\" alt=\"Packgenix logo\" " +
+        "style=\"height:56px;width:auto;display:block;flex:none;\">";
+      const footerLogo =
+        "<img src=\"/assets/packgenix-logo.png\" alt=\"Packgenix logo\" " +
+        "style=\"height:96px;width:auto;display:block;margin-bottom:16px;\">";
+      let headerLogoDone = false;
+      let footerLogoDone = false;
       return new HTMLRewriter()
         .on("head", {
           element(el) {
-            el.append(gtmHead, { html: true });
+            el.append(gtmHead + faviconLinks, { html: true });
           },
         })
         .on("body", {
           element(el) {
             el.prepend(gtmBody, { html: true });
+          },
+        })
+        .on('header a[href="/"]', {
+          element(el) {
+            if (headerLogoDone) return;
+            headerLogoDone = true;
+            el.prepend(headerLogo, { html: true });
+          },
+        })
+        .on("footer h2", {
+          element(el) {
+            if (footerLogoDone) return;
+            footerLogoDone = true;
+            el.before(footerLogo, { html: true });
           },
         })
         .transform(response);
