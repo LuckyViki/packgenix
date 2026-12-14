@@ -48,6 +48,25 @@ async function readInquiry(request) {
   };
 }
 
+// Bot spam filter (2026-12-14: link-injection submission with an HTML
+// anchor in the Name field). Real buyers never put a URL or HTML tag in
+// their name; an HTML anchor in the message is likewise a bot signature.
+// Matching submissions are silently dropped with a fake success response
+// so the bot gets no signal to adapt.
+function isSpam(inq) {
+  const name = inq.name.toLowerCase();
+  const message = inq.message.toLowerCase();
+  if (name.includes("http://") || name.includes("https://") ||
+      name.includes("www.") || name.includes("<a") ||
+      name.includes("href=") || name.includes("***")) {
+    return true;
+  }
+  if (message.includes("<a href") || message.includes("[/url]")) {
+    return true;
+  }
+  return false;
+}
+
 function validate(inq) {
   if (!inq.name || !inq.email || !inq.message) {
     return "Name, email and message are required.";
@@ -208,6 +227,7 @@ export default {
       }
       const err = validate(inq);
       if (err) return json({ ok: false, error: err }, 400);
+      if (isSpam(inq)) return json({ ok: true });
       const result = await sendInquiry(env, inq);
       if (!result.ok) return json({ ok: false, error: result.error }, result.status);
       return json({ ok: true });
@@ -223,6 +243,7 @@ export default {
       }
       const err = validate(inq);
       if (err) return errorPage(err);
+      if (isSpam(inq)) return thanksPage();
       const result = await sendInquiry(env, inq);
       if (!result.ok) return errorPage(result.error);
       return thanksPage();
